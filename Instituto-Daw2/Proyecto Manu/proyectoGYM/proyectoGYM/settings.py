@@ -41,18 +41,50 @@ INSTALLED_APPS = [
     'billing',
     #UD5.1.a
     'usuarios',
+    #allauthUD5.4
+    'django.contrib.sites',
+    'allauth',
+    'allauth.account',
     
     
 ]
+
 #UD5.1.b  
 # le indica a Django que use el modelo
 # MyUser como modelo de usuario del 
 # proyecto en vez de user que trae django
 AUTH_USER_MODEL = 'usuarios.MyUser'
 #5.2.a
-LOGIN_URL = "usuarios:login"
-LOGIN_REDIRECT_URL = "panel"
-LOGOUT_REDIRECT_URL = "usuarios:login"
+#LOGIN_URL indica donde enviar a quienes intenten entrar sin iniciar sesion. esto SOLO protege panel
+# LOGIN_URL = "usuarios:login"
+# LOGIN_REDIRECT_URL = "panel"
+# LOGOUT_REDIRECT_URL = "usuarios:login"
+
+
+#ALLAUTH
+SITE_ID =1
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+	  'allauth.account.auth_backends.AuthenticationBackend',
+    ]
+#LOGIN URL ES IMPORTANTE por que asi  LoginRequiredMixin  y  @login_required  redirigirán al login de Allauth.
+ACCOUNT_LOGIN_METHODS = {'email'}
+LOGIN_URL = 'account_login'
+LOGIN_REDIRECT_URL = 'panel'
+LOGOUT_REDIRECT_URL = 'account_login'
+#Si no pongo esto me dice correo optativo
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
+
+
+
+# En desarrollo, imprime los correos en los logs de Docker en vez de enviarlos.
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+ACCOUNT_EMAIL_REQUIRED = True
+#Verificar correo a registrarse
+ACCOUNT_EMAIL_VERIFICATION = "none"
+
+
 
 
 MIDDLEWARE = [
@@ -63,8 +95,10 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
 ]
-
+#Un middleware es como un filtro que Django ejecuta automáticamente en cada petición, antes de llegar a la vista. No tienes que llamarlo tú.
+#uando alguien visita una página, Django primero reconoce al usuario usando su sesión (AuthenticationMiddleware)
 ROOT_URLCONF = 'proyectoGYM.urls'
 
 TEMPLATES = [

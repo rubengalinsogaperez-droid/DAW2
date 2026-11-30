@@ -14,7 +14,11 @@ urlpatterns = [
     path("core/", include("core.urls")),
     path("", include("billing.urls")),
     #Ruta para usuarios la cual esta referenciada a urls de usuarios
-    path("usuarios/", include("usuarios.urls")),
+    # Login anterior con Django LoginView; se conserva como referencia, pero no se activa:
+    # path("usuarios/", include("usuarios.urls")),
+    
+    #ALLAUTHUD5.4
+    path("accounts/", include("allauth.urls")),
         
 ]
 

@@ -57,7 +57,8 @@ class MyUser(AbstractBaseUser, PermissionsMixin):
 
     #dos campos booleanos si es estaf y, si esta activado?
     is_staff = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=False)
+    #Esto a true si quiero registrar usuarios si no flase
+    is_active = models.BooleanField(default=True)
 
     USERNAME_FIELD = 'email'
     #REQUIRED FIELDS. Esto sirve para si a parte de username y email necesita mas 

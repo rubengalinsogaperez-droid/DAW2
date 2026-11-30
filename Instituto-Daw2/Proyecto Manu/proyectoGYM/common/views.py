@@ -1,11 +1,16 @@
 from django.shortcuts import render
 from django.views.generic import TemplateView
+#UD5.2.a
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 
-# Create your views here.
-class HomeView(TemplateView):
+
+
+# Importante si no pones LoginRequiredMixin primero no te coje la autentificacion
+class HomeView(LoginRequiredMixin, TemplateView):
     template_name = 'home.html'
 
-
-class PanelView(TemplateView):
+#UD5.2.a
+class PanelView(LoginRequiredMixin, TemplateView):
     template_name = 'panel.html'
+

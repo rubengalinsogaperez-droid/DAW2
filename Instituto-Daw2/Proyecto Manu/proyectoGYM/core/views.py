@@ -33,8 +33,9 @@ from common.mixins import (
     OrderingListViewMixin,
     UsuarioMetricValidationMixin,
 )
-
-
+# UD5.3
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 
 
 
@@ -43,24 +44,25 @@ from common.mixins import (
 
 #UD4.3.a ahora cada create update referencia al form form_class = el que sea
 
-class UsuarioListView(OrderingListViewMixin, ListView):
+class UsuarioListView(LoginRequiredMixin, OrderingListViewMixin, ListView):
     model = Usuario
     template_name = "usuario_list.html"
     paginate_by = 10
 
-
+@login_required
 def usuario_detail(request, pk):
     usuario = get_object_or_404(Usuario, pk=pk)
     return render(request, "usuario_detail.html", {"usuario": usuario})
 
 
-class EjercicioListView(OrderingListViewMixin, ListView):
+class EjercicioListView(LoginRequiredMixin, OrderingListViewMixin, ListView):
     model = Ejercicio
     template_name = "ejercicio_list.html"
     paginate_by = 10
 
 
 class EjercicioCreateView(
+    LoginRequiredMixin,
     CreateUpdateSuccessMessageMixin,
     CreateUpdateContextMixin,
     CreateView,
@@ -80,6 +82,7 @@ class EjercicioCreateView(
 
 
 class EjercicioUpdateView(
+    LoginRequiredMixin,
     CreateUpdateSuccessMessageMixin,
     CreateUpdateContextMixin,
     UpdateView,
@@ -118,7 +121,7 @@ class EjercicioUpdateView(
         return reverse('ejercicio_detail', kwargs={'pk': self.object.pk})
 
 
-class EjercicioDeleteView(DeleteViewDependencyMixin, DeleteView):
+class EjercicioDeleteView(LoginRequiredMixin, DeleteViewDependencyMixin, DeleteView):
     model = Ejercicio
     template_name = 'base_confirm_delete.html'
     success_url = reverse_lazy('ejercicio_list')
@@ -132,19 +135,21 @@ class EjercicioDeleteView(DeleteViewDependencyMixin, DeleteView):
             'Esta acción no se puede deshacer.'
         ),
     }
-
+# UD5.3 DECORADOR DE DJANGO PARA AUTENTIFICACION POR LOGIN || ESTA PUESTO EN TODOS LO DETAIL
+@login_required
 def ejercicio_detail(request, pk):
     ejercicio = get_object_or_404(Ejercicio, pk=pk)
     return render(request, "ejercicio_detail.html", {"ejercicio": ejercicio})
 
 
-class RutinaListView(OrderingListViewMixin, ListView):
+class RutinaListView(LoginRequiredMixin, OrderingListViewMixin, ListView):
     model = Rutina
     template_name = "rutina_list.html"
     paginate_by = 2
 
 
 class RutinaCreateView(
+    LoginRequiredMixin,
     CreateUpdateSuccessMessageMixin,
     CreateUpdateContextMixin,
     CreateView,
@@ -164,6 +169,7 @@ class RutinaCreateView(
 
 
 class RutinaUpdateView(
+    LoginRequiredMixin,
     CreateUpdateSuccessMessageMixin,
     CreateUpdateContextMixin,
     UpdateView,
@@ -256,7 +262,7 @@ class RutinaUpdateView(
         return reverse('rutina_detail', kwargs={'pk': self.object.pk})
 
 
-class RutinaSeriesUpdateView(CreateUpdateSuccessMessageMixin, View):
+class RutinaSeriesUpdateView(LoginRequiredMixin, CreateUpdateSuccessMessageMixin, View):
     # Plantilla donde se muestran y editan las series.
     template_name = 'rutina_series_form.html'
 
@@ -311,7 +317,7 @@ class RutinaSeriesUpdateView(CreateUpdateSuccessMessageMixin, View):
         return self.render_formset(request, ejercicio_rutina, formset)
 
 
-class RutinaDeleteView(DeleteViewDependencyMixin, DeleteView):
+class RutinaDeleteView(LoginRequiredMixin, DeleteViewDependencyMixin, DeleteView):
     model = Rutina
     template_name = 'base_confirm_delete.html'
     success_url = reverse_lazy('rutina_list')
@@ -330,20 +336,20 @@ class RutinaDeleteView(DeleteViewDependencyMixin, DeleteView):
         ),
     }
 
-
+@login_required
 def rutina_detail(request, pk):
     rutina = get_object_or_404(Rutina, pk=pk)
     return render(request, "rutina_detail.html", {"rutina": rutina})
 
 
-class EntrenamientoListView(OrderingListViewMixin, ListView):
+class EntrenamientoListView(LoginRequiredMixin, OrderingListViewMixin, ListView):
     model = Entrenamiento
     template_name = "entrenamiento_list.html"
     paginate_by = 10
     queryset = Entrenamiento.objects.select_related("usuario", "rutina")
 
 
-class EntrenamientoCreateView(CreateUpdateSuccessMessageMixin, CreateView):
+class EntrenamientoCreateView(LoginRequiredMixin, CreateUpdateSuccessMessageMixin, CreateView):
     model = Entrenamiento
     form_class = EntrenamientoForm
     template_name = "base_create_update.html"
@@ -358,7 +364,7 @@ class EntrenamientoCreateView(CreateUpdateSuccessMessageMixin, CreateView):
     def get_success_url(self):
         return reverse('entrenamiento_detail', kwargs={'pk': self.object.pk})
 
-
+@login_required
 def entrenamiento_detail(request, pk):
     entrenamiento = get_object_or_404(
         Entrenamiento.objects.select_related('usuario', 'rutina').prefetch_related(
@@ -375,6 +381,7 @@ def entrenamiento_detail(request, pk):
 
 #UD4.2.a Inicio
 class UsuarioCreateView(
+    LoginRequiredMixin,
     #UD4.2.h MIXIN PRIMERAVALIDACION
     CreateUpdateSuccessMessageMixin,
     UsuarioMetricValidationMixin,
@@ -397,6 +404,7 @@ class UsuarioCreateView(
 
 
 class UsuarioUpdateView(
+    LoginRequiredMixin,
     #UD4.2.h MIXIN SEGUNDAVALIDACION
     CreateUpdateSuccessMessageMixin,
     UsuarioMetricValidationMixin,
@@ -418,7 +426,7 @@ class UsuarioUpdateView(
     def get_success_url(self):
         return reverse('usuario_detail', kwargs={'pk': self.object.pk})
 
-class UsuarioDeleteView(DeleteViewDependencyMixin, DeleteView):
+class UsuarioDeleteView(LoginRequiredMixin,DeleteViewDependencyMixin, DeleteView):
     model = Usuario
     template_name = 'base_confirm_delete.html'
     success_url = reverse_lazy('usuario_list')

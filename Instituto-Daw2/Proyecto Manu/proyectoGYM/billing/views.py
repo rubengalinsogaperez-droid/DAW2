@@ -1,5 +1,7 @@
 #esto sirve para controlar y poner mensajes por pantalla 
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+#UD5.3 MIXINLOGIN Y DECORADOR NO POR QUE LAS CRE TODAS CON VISTAS DE CLASE
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy, reverse
 #reverse para que los que necesitan id o pk como cliente update
 #para el paginado
@@ -17,35 +19,35 @@ from billing.forms import ClienteForm, CobroForm, FacturaForm
 
 
 
-class ClienteListView(OrderingListViewMixin, ListView):
+class ClienteListView(LoginRequiredMixin, OrderingListViewMixin, ListView):
     model = Cliente
     template_name = 'cliente_list.html'
     paginate_by = 10
 
 
-class ClienteDetailView(DetailView):
+class ClienteDetailView(LoginRequiredMixin, DetailView):
     model = Cliente
     template_name = 'cliente_detail.html'
 
 
-class FacturaListView(OrderingListViewMixin, ListView):
+class FacturaListView(LoginRequiredMixin, OrderingListViewMixin, ListView):
     model = Factura
     template_name = 'factura_list.html'
     paginate_by = 10
 
 
-class FacturaDetailView(DetailView):
+class FacturaDetailView(LoginRequiredMixin, DetailView):
     model = Factura
     template_name = 'factura_detail.html'
 
 
-class CobroListView(OrderingListViewMixin, ListView):
+class CobroListView(LoginRequiredMixin, OrderingListViewMixin, ListView):
     model = Cobro
     template_name = 'cobro_list.html'
     paginate_by = 10
 
 
-class CobroDetailView(DetailView):
+class CobroDetailView(LoginRequiredMixin, DetailView):
     model = Cobro
     template_name = 'cobro_detail.html'
 
@@ -53,6 +55,7 @@ class CobroDetailView(DetailView):
 #UD4.2.a Inicio
 #Conectamos los mixins pertinentes a las vistas 
 class ClienteCreateView(
+    LoginRequiredMixin, 
     CreateUpdateSuccessMessageMixin,
     CreateUpdateContextMixin,
     CreateView,
@@ -75,6 +78,7 @@ class ClienteCreateView(
 
 
 class ClienteUpdateView(
+    LoginRequiredMixin, 
     CreateUpdateSuccessMessageMixin,
     CreateUpdateContextMixin,
     UpdateView,
@@ -93,7 +97,7 @@ class ClienteUpdateView(
     def get_success_url(self):
         return reverse('cliente_update', kwargs={'pk': self.object.pk})
 
-class ClienteDeleteView(DeleteViewDependencyMixin, DeleteView):
+class ClienteDeleteView(LoginRequiredMixin, DeleteViewDependencyMixin, DeleteView):
     model = Cliente
     template_name = 'base_confirm_delete.html'
     success_url = reverse_lazy('cliente_list')
@@ -109,6 +113,7 @@ class ClienteDeleteView(DeleteViewDependencyMixin, DeleteView):
     }
 
 class FacturaCreateView(
+    LoginRequiredMixin, 
     CreateUpdateSuccessMessageMixin,
     CreateUpdateContextMixin,
     CreateView,
@@ -130,6 +135,7 @@ class FacturaCreateView(
 
 
 class FacturaUpdateView(
+    LoginRequiredMixin, 
     CreateUpdateSuccessMessageMixin,
     CreateUpdateContextMixin,
     UpdateView,
@@ -150,7 +156,7 @@ class FacturaUpdateView(
         return reverse('factura_update', kwargs={'pk': self.object.pk})
 
 
-class FacturaDeleteView(DeleteViewDependencyMixin, DeleteView):
+class FacturaDeleteView(LoginRequiredMixin, DeleteViewDependencyMixin, DeleteView):
     model = Factura
     template_name = 'base_confirm_delete.html'
     success_url = reverse_lazy('factura_list')
@@ -166,6 +172,7 @@ class FacturaDeleteView(DeleteViewDependencyMixin, DeleteView):
     }
 
 class CobroCreateView(
+    LoginRequiredMixin, 
     CreateUpdateSuccessMessageMixin,
     CobroMixin,
     CreateUpdateContextMixin,
@@ -188,6 +195,7 @@ class CobroCreateView(
 
 
 class CobroUpdateView(
+    LoginRequiredMixin, 
     CreateUpdateSuccessMessageMixin,
     CobroMixin,
     CreateUpdateContextMixin,
@@ -209,7 +217,7 @@ class CobroUpdateView(
         return reverse('cobro_update', kwargs={'pk': self.object.pk})
 
 
-class CobroDeleteView(DeleteViewDependencyMixin, DeleteView):
+class CobroDeleteView(LoginRequiredMixin, DeleteViewDependencyMixin, DeleteView):
     model = Cobro
     template_name = 'base_confirm_delete.html'
     success_url = reverse_lazy('cobro_list')
