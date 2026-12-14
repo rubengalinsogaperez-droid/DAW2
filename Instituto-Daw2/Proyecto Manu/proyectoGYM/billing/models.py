@@ -19,9 +19,34 @@ class Cliente(models.Model):
         return f"{self.nombre} {self.apellidos} ({self.nif})"
     #UD3.3.b
 
+# UD6.3.a
+class TipoImpuesto(models.Model):
+    nombre = models.CharField(max_length=20, unique=True)
+
+class TramoImpuesto(models.Model):
+    tipo = models.ForeignKey(TipoImpuesto, on_delete=models.PROTECT)
+    porcentaje = models.DecimalField(max_digits=5, decimal_places=2)
+
+# UD6.3.a
 
 class Factura(models.Model):
     cliente = models.ForeignKey(Cliente, on_delete=models.PROTECT)
+    #cada tipo de impuesto 
+    iva = models.ForeignKey(
+        TramoImpuesto,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='facturas_iva',
+    )
+    irpf = models.ForeignKey(
+        TramoImpuesto,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='facturas_irpf',
+    )
+
     numero = models.CharField(max_length=20, verbose_name="N.º factura")
     concepto = models.TextField()
     fecha = models.DateField(default=timezone.now)
